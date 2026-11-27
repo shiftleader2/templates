@@ -168,15 +168,14 @@ autoinstall:
         shell: /bin/bash
     {%- endblock users %}
     {%- block puppet %}
-    puppet:
-      install: true
-      install_type: "aio"
-      cleanup: false
-      collection: "puppet7"
-      conf:
-        agent:
-          server: {{ server.puppetserver  }} 
-          ca_server: {{ server.puppetcaserver }} 
+    runcmd:
+      - wget -q "https://apt.voxpupuli.org/openvox8-release-ubuntu$(lsb_release -rs).deb" -O /tmp/openvox-release.deb
+      - dpkg -i /tmp/openvox-release.deb
+      - apt update
+      - apt install -y openvox-agent
+      - /opt/puppetlabs/bin/puppet config set server {{ server.puppetserver }} --section main
+      - /opt/puppetlabs/bin/puppet config set ca_server {{ server.puppetcaserver }} --section agent
+      - systemctl enable --now puppet
     {%- endblock puppet %}
 
     {%- block openvswitchconfig %}
